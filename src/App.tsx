@@ -1,3 +1,5 @@
+import { RegisterForm } from './components/RegisterForm';
+import { LoginForm } from './components/LoginForm';
 import ForumHeader from './components/ForumHeader';
 import PostList from './components/ForumList';
 import { useGetPostsQuery } from './api/baseApi';
@@ -29,7 +31,12 @@ function App() {
         description="Розумні думки Ярослава"
       />
 
-      <main className="app__main">{content}</main>
+      <main className="app__main">
+          <div className="auth">
+            <RegisterForm />
+            <LoginForm />
+          </div>
+        {content}</main>
     </div>
   );
 }
