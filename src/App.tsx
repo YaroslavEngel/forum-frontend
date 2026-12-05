@@ -1,12 +1,13 @@
-import { RegisterForm } from './components/RegisterForm';
-import { LoginForm } from './components/LoginForm';
 import ForumHeader from './components/ForumHeader';
 import PostList from './components/ForumList';
-import { useGetPostsQuery } from './api/baseApi';
+import { RegisterForm } from './components/RegisterForm';
+import { LoginForm } from './components/LoginForm';
+import { useGetPostsQuery, useGetMeQuery } from './api/baseApi';
 import './App.css';
 
 function App() {
   const { data: posts, isLoading, isError } = useGetPostsQuery();
+  const { data: me, isLoading: isMeLoading } = useGetMeQuery();
 
   let content;
 
@@ -24,6 +25,25 @@ function App() {
     content = <PostList posts={posts} />;
   }
 
+  let auth;
+
+  if (isMeLoading) {
+    auth = null;
+  } else if (me) {
+    auth = (
+      <p className="auth-user">
+        Ви увійшли як <strong>{me.email}</strong>
+      </p>
+    );
+  } else {
+    auth = (
+      <div className="auth">
+        <RegisterForm />
+        <LoginForm />
+      </div>
+    );
+  }
+
   return (
     <div className="app">
       <ForumHeader
@@ -32,11 +52,9 @@ function App() {
       />
 
       <main className="app__main">
-          <div className="auth">
-            <RegisterForm />
-            <LoginForm />
-          </div>
-        {content}</main>
+        {auth}
+        {content}
+      </main>
     </div>
   );
 }

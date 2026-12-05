@@ -6,28 +6,47 @@ type AuthValues = {
   password: string;
 };
 
+export type User = {
+  id: number;
+  email: string;
+};
+
 export const baseApi = createApi({
   reducerPath: 'baseApi',
-  baseQuery: fetchBaseQuery({ baseUrl: 'http://localhost:3000' }),
+  baseQuery: fetchBaseQuery({
+    baseUrl: 'http://localhost:3000',
+    credentials: 'include',
+  }),
+  tagTypes: ['Me'],
   endpoints: (builder) => ({
     getPosts: builder.query<Post[], void>({
       query: () => '/posts',
     }),
-    register: builder.mutation<unknown, AuthValues>({
+    getMe: builder.query<User, void>({
+      query: () => '/auth/me',
+      providesTags: ['Me'],
+    }),
+    register: builder.mutation<User, AuthValues>({
       query: (body) => ({
         url: '/auth/register',
         method: 'POST',
         body,
       }),
     }),
-    login: builder.mutation<unknown, AuthValues>({
+    login: builder.mutation<User, AuthValues>({
       query: (body) => ({
         url: '/auth/login',
         method: 'POST',
         body,
       }),
+      invalidatesTags: ['Me'],
     }),
   }),
 });
 
-export const { useGetPostsQuery, useRegisterMutation, useLoginMutation } = baseApi;
+export const {
+  useGetPostsQuery,
+  useGetMeQuery,
+  useRegisterMutation,
+  useLoginMutation,
+} = baseApi;
