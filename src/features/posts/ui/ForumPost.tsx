@@ -1,5 +1,4 @@
-import type { Post } from '../types/post';
-
+import type { Post } from '../../../shared/types/post';
 interface PostCardProps {
   post: Post;
 }

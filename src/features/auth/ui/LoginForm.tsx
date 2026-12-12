@@ -1,33 +1,33 @@
 import { useForm } from 'react-hook-form';
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-import { useRegisterMutation } from '../api/baseApi';
+import { useLoginMutation } from '../api/authApi';
 
-type RegisterValues = {
+
+type LoginValues = {
   email: string;
   password: string;
 };
 
-export function RegisterForm() {
+export function LoginForm() {
   const {
     register,
     handleSubmit,
     reset,
     setError,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterValues>({ mode: 'onChange' });
+  } = useForm<LoginValues>({ mode: 'onChange' });
 
-  const [registerUser] = useRegisterMutation();
+  const [loginUser] = useLoginMutation();
 
-  async function onSubmit(data: RegisterValues) {
+  async function onSubmit(data: LoginValues) {
     try {
-      await registerUser(data).unwrap();
+      await loginUser(data).unwrap();
       reset();
-      alert('Користувача створено');
     } catch (err) {
       const error = err as FetchBaseQueryError;
 
-      if (error.status === 409) {
-        setError('email', { message: 'Цей email уже зайнятий' });
+      if (error.status === 401) {
+        setError('root', { message: 'Неправильний email або пароль' });
       } else if (error.status === 422) {
         setError('root', { message: 'Перевірте правильність введених даних' });
       } else if (error.status === 'FETCH_ERROR') {
@@ -42,7 +42,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <h2>Registration</h2>
+      <h2>Login</h2>
 
       <input
         type="email"
@@ -60,13 +60,7 @@ export function RegisterForm() {
       <input
         type="password"
         placeholder="password"
-        {...register('password', {
-          required: 'Введіть пароль',
-          minLength: {
-            value: 6,
-            message: 'Пароль має містити щонайменше 6 символів',
-          },
-        })}
+        {...register('password', { required: 'Введіть пароль' })}
       />
       {errors.password && <p className="field-error">{errors.password.message}</p>}
 

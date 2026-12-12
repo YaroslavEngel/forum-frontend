@@ -1,27 +1,13 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import type { Post } from '../types/post';
+import { baseApi } from '../../../shared/api/baseApi';
+import type { User } from '../../../shared/types/user';
 
 type AuthValues = {
   email: string;
   password: string;
 };
 
-export type User = {
-  id: number;
-  email: string;
-};
-
-export const baseApi = createApi({
-  reducerPath: 'baseApi',
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'http://localhost:3000',
-    credentials: 'include',
-  }),
-  tagTypes: ['Me'],
+export const authApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
-    getPosts: builder.query<Post[], void>({
-      query: () => '/posts',
-    }),
     getMe: builder.query<User, void>({
       query: () => '/auth/me',
       providesTags: ['Me'],
@@ -44,9 +30,4 @@ export const baseApi = createApi({
   }),
 });
 
-export const {
-  useGetPostsQuery,
-  useGetMeQuery,
-  useRegisterMutation,
-  useLoginMutation,
-} = baseApi;
+export const { useGetMeQuery, useRegisterMutation, useLoginMutation } = authApi;
